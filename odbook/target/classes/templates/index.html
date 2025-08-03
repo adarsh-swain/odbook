@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>ODBOOK - Explore Odisha</title>
+	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+	<!-- ✅ Hero Slider Animation & Enhancements -->
+	<style>
+		.fade {
+			transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+		}
+
+		.overlay-gradient {
+			background: linear-gradient(to right, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+		}
+
+		.glow-card:hover {
+			box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+		}
+
+		.floating-cta {
+			animation: float 3s ease-in-out infinite;
+		}
+
+		@keyframes float {
+
+			0%,
+			100% {
+				transform: translateY(0px);
+			}
+
+			50% {
+				transform: translateY(-8px);
+			}
+		}
+
+		.soft-pulse {
+			animation: pulse 2.5s infinite;
+		}
+	</style>
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+	<!-- ✅ Navbar -->
+	<nav class="bg-white shadow fixed w-full z-20 top-0 left-0">
+		<div class="container mx-auto flex justify-between items-center px-6 py-4">
+			<div class="flex items-center space-x-2">
+				<img src="/images/odbook.png" class="h-10 w-10 rounded-full" alt="Logo">
+				<span class="text-xl font-bold text-blue-700">ODBOOK</span>
+			</div>
+
+			<ul class="hidden md:flex space-x-6 text-gray-700 font-medium items-center">
+				<li><a href="/index" class="hover:text-blue-600 transition">Home</a></li>
+				<li><a href="/index" class="hover:text-blue-600 transition">Places</a></li>
+
+				<!-- ✅ Show Bookings only if user is logged in -->
+				<li th:if="${session.loggedInUser != null}">
+					<a href="/bookings" class="hover:text-blue-600 transition">Bookings</a>
+				</li>
+
+				<!-- ✅ If NOT Logged In -->
+				<li th:if="${session.loggedInUser == null}">
+					<a href="/login" class="hover:text-blue-600 transition">Sign Up</a>
+				</li>
+
+				<!-- ✅ If Logged In -->
+				<li th:if="${session.loggedInUser != null}" class="flex items-center space-x-4">
+					<span class="text-blue-700 font-semibold" th:text="${session.loggedInUser.name}">User</span>
+					<a href="/logout" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
+						Logout
+					</a>
+				</li>
+			</ul>
+		</div>
+	</nav>
+
+	<!-- ✅ Hero Slider with Card Overlays -->
+	<header class="mt-16 relative h-[500px] overflow-hidden">
+		<div class="relative w-full h-full">
+			<div class="absolute inset-0 slider-image fade opacity-100">
+				<img src="/images/pathanisamantaplanetarium.jpg" class="w-full h-full object-cover" alt="Slide 1">
+				<div class="absolute inset-0 overlay-gradient flex items-center justify-start px-10">
+					<div class="bg-white bg-opacity-80 p-6 rounded-xl shadow-lg w-[350px]">
+						<h2 class="text-2xl font-bold text-blue-700">Pathani Samanta Planetarium</h2>
+						<p class="mt-2 text-gray-700">Explore the cosmos in the heart of Bhubaneswar.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="absolute inset-0 slider-image fade opacity-0 hidden">
+				<img src="/images/chilikalake.jpg" class="w-full h-full object-cover" alt="Slide 2">
+				<div class="absolute inset-0 overlay-gradient flex items-center justify-start px-10">
+					<div class="bg-white bg-opacity-80 p-6 rounded-xl shadow-lg w-[350px]">
+						<h2 class="text-2xl font-bold text-blue-700">Chilika Lake</h2>
+						<p class="mt-2 text-gray-700">Asia’s largest brackish water lagoon with dolphins.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="absolute inset-0 slider-image fade opacity-0 hidden">
+				<img src="/images/konarksuntemple.jpg" class="w-full h-full object-cover" alt="Slide 3">
+				<div class="absolute inset-0 overlay-gradient flex items-center justify-start px-10">
+					<div class="bg-white bg-opacity-80 p-6 rounded-xl shadow-lg w-[350px]">
+						<h2 class="text-2xl font-bold text-blue-700">Konark Sun Temple</h2>
+						<p class="mt-2 text-gray-700">A 13th-century architectural marvel shaped like a chariot.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<!-- ✅ Floating CTA -->
+	<div class="fixed bottom-10 right-10 z-50">
+		<a href="#explore"
+			class="floating-cta bg-blue-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-blue-700 transition text-lg font-semibold">
+			Explore More →
+		</a>
+	</div>
+
+	<!-- ✅ Explore Section -->
+	<section id="explore" class="container mx-auto px-6 py-16">
+		<h2 class="text-3xl font-bold text-center text-gray-800 mb-10 animate-pulse">Top Places to Visit in Odisha</h2>
+
+		<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+			<div th:each="place : ${places}"
+				class="bg-white rounded-xl shadow-md overflow-hidden transform transition hover:scale-105 hover:shadow-2xl duration-300 group glow-card">
+				<img th:src="@{/images/{img}(img=${#strings.replace(place.toLowerCase(), ' ', '') + '.jpg'})}"
+					alt="Place Image"
+					class="w-full h-44 object-cover group-hover:brightness-75 transition duration-300">
+
+				<div class="p-4">
+					<h3 class="text-xl font-semibold text-gray-800 group-hover:text-blue-600 transition"
+						th:text="${place}">Place Name</h3>
+					<p class="text-sm text-gray-500 mt-1">A must-visit destination in Odisha.</p>
+
+					<a th:href="@{'/ticket'(place=${place})}"
+						class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+						Book Now
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ✅ Footer -->
+	<footer class="bg-gray-900 text-gray-300">
+		<div class="container mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+			<div>
+				<div class="flex items-center space-x-2 mb-4">
+					<img src="/images/odbook.png" class="h-10 w-10 rounded-full" alt="Logo">
+					<span class="text-xl font-bold text-white">ODBOOK</span>
+				</div>
+				<p>Your one-stop platform to explore and book tickets for the most iconic spots in Odisha.</p>
+			</div>
+
+			<div>
+				<h4 class="text-lg font-semibold mb-3 text-white">Useful Links</h4>
+				<ul class="space-y-2 text-sm">
+					<li><a href="#" class="hover:text-blue-400">Home</a></li>
+					<li><a href="#" class="hover:text-blue-400">My Bookings</a></li>
+					<li><a href="#" class="hover:text-blue-400">Contact</a></li>
+					<li><a href="#" class="hover:text-blue-400">Privacy Policy</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<h4 class="text-lg font-semibold mb-3 text-white">Contact Us</h4>
+				<p>Email: <a href="mailto:support@odbook.in" class="text-blue-400 hover:underline">support@odbook.in</a>
+				</p>
+				<p>Phone: +91 98765 43210</p>
+				<div class="flex space-x-4 mt-4">
+					<a href="#" class="hover:text-blue-400">Facebook</a>
+					<a href="#" class="hover:text-blue-400">Instagram</a>
+					<a href="#" class="hover:text-blue-400">Twitter</a>
+				</div>
+			</div>
+		</div>
+		<div class="border-t border-gray-700 text-center py-4 text-sm text-gray-500">
+			© 2025 ODBOOK. All rights reserved.
+		</div>
+	</footer>
+
+	<!-- ✅ Hero Slider Script -->
+	<script>
+		document.addEventListener('DOMContentLoaded', () => {
+			const slides = document.querySelectorAll('.slider-image');
+			let current = 0;
+
+			function showSlide(index) {
+				slides.forEach((slide, i) => {
+					slide.classList.add('hidden', 'opacity-0');
+					slide.classList.remove('opacity-100');
+				});
+				slides[index].classList.remove('hidden');
+				slides[index].classList.remove('opacity-0');
+				slides[index].classList.add('opacity-100');
+			}
+
+			function startSlider() {
+				showSlide(current);
+				setInterval(() => {
+					current = (current + 1) % slides.length;
+					showSlide(current);
+				}, 4000);
+			}
+
+			startSlider();
+		});
+	</script>
+
+</body>
+
+</html>
